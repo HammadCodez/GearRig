@@ -136,12 +136,12 @@ node --test tests/login.test.js
 ### Development of solution
 
 * **[ERD](./docs/img/erd.png)**: Database schema and ERD
-* **[ERD](./docs/img/order-state.png)**: FSM for order state changes
+* **[Order State](./docs/img/order-state.png)**: FSM for order state changes
 
 * **[Design Notes & Problem Analysis](./docs/design-note.md)**: Scenario description, pain points and subsequent requirement ellicitation.
 * **[Wireframe Blueprint](./docs/wireframe.md)**: Layout architecture and UI wireframe flows for landing catalogue and cart pages.
 * **[WDLC Documentation Stages](./docs/wdlc.md)**:  Complete lifecycle documentation from Information Gathering to System Design.
-* **[User Flow](./docs/userflow.md)**: documented steps for application usage for the role 'borrower'.
+* **[User Flow](./docs/userflow.md)**: documented steps for application usage for the role 'borrower' and 'staff'.
 
 ## Assignment 3 deliverables:
 ### Architecture Requirements

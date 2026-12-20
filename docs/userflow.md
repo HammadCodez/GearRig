@@ -33,3 +33,13 @@ Fig. Cart cleared after checkout
 
 ![updated db](../docs/img/userflow/checkout_updated_db.png)
 Fig. Products have stock amount decremented and order is recorded.
+
+
+### 5. Staff Logs in
+![staff login](../docs/img/userflow/staff_login.png)
+Fig. Staffs have seperate link to login
+
+### 5. Staff cancels/updates orders
+
+![staff login](../docs/img/userflow/staff_dashboard.png)
+Fig. Staff confirm or reject a pending order
