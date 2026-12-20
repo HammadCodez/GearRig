@@ -7,11 +7,11 @@ import FooterGrid from '../components/FooterGrid.jsx'
 
 import processStages from '../data/process.json'
 
-export default function Home() {
+export default function Home({isStaff}) {
     return(
         <>
         <Title title={'GearRig - Home'}/>
-        <Navbar/>
+        <Navbar isStaff={isStaff}/>
         <Hero/>
         <Process processList={processStages}/>
         <FooterDetailed/>

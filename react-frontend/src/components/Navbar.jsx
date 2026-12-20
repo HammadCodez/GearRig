@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-export default function Navbar(){
+export default function Navbar({isStaff}){
     return (
         <>
         <nav id="navbar-wrapper">
@@ -13,7 +13,11 @@ export default function Navbar(){
                     <li><a href="/#process-wrapper">SERVICES</a></li>
                     <li><Link to="/catalogue">CATALOGUE</Link></li>
                     <li><a href="/#contact">CONTACT</a></li>
-                    <li><Link to="/cart">CART</Link></li>
+                    <li>{isStaff ? (
+                        <Link to="/staff/dashboard" className="nav-link">DASHBOARD</Link>
+                        ) : (
+                        <Link to="/cart" className="nav-link">CART</Link>
+                    )}</li>
                     <li><Link to="/login">LOGIN</Link></li>
                 </ul>
             </div>

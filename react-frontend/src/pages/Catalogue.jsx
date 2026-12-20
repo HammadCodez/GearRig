@@ -12,7 +12,7 @@ import { MOCK_IMG_LIST } from '../data/mockImg.jsx';
 import { COLOURS } from '../data/colours.jsx';
 import { CATEGORIES } from '../data/categories.jsx';
 
-export default function Catalogue({ products, loading, error, addToCart}) {
+export default function Catalogue({ isStaff, products, loading, error, addToCart}) {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState([]);
@@ -69,7 +69,7 @@ export default function Catalogue({ products, loading, error, addToCart}) {
     return(
         <>
         <Title title={'Catalogue'}/>
-        <Navbar/>
+        <Navbar isStaff={isStaff}/>
 
         <div className="filter-container">
             <div className="filter-wrapper">

@@ -7,6 +7,7 @@ import { connectDB, requireDB, getDBHealth } from "./config/db.js";
 import productRoutes from "./routes/productRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import checkoutRoutes from "./routes/checkoutRoutes.js";
+import staffRoutes from "./routes/staffRoutes.js"
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -46,7 +47,8 @@ app.get('/', (req, res) => {
 app.use('/product', requireDB, productRoutes);
 app.use('/user', requireDB, userRoutes);
 app.use('/checkout', requireDB, checkoutRoutes);
-
+app.use("/checkout", requireDB, checkoutRoutes);
+app.use("/staff", requireDB, staffRoutes);
 
 // mongoDB health check endpoint
 app.get("/health", async (req, res) => {
