@@ -8,11 +8,11 @@
 [![JSON](https://img.shields.io/badge/JSON-000?logo=json&logoColor=fff)](#)
 [![CSS](https://img.shields.io/badge/CSS-639?logo=css&logoColor=fff)](#) -->
 
-
 [![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?logo=mongodb&logoColor=white)](#)
 [![Express.js](https://img.shields.io/badge/Express.js-%23404d59.svg?logo=express&logoColor=%2361DAFB)](#)
 [![React](https://img.shields.io/badge/React-%2320232a.svg?logo=react&logoColor=%2361DAFB)](#)
 [![Node.test](https://img.shields.io/badge/Node.test-6DA55F?logo=node.js&logoColor=white)](#)
+[![Draw.io](https://img.shields.io/badge/draw.io-%23F08705.svg?logo=diagramsdotnet&logoColor=white)](#)
 [![Postman](https://img.shields.io/badge/Postman-FF6C37?logo=postman&logoColor=white)](#)
 
 </div>
@@ -144,7 +144,14 @@ node --test tests/login.test.js
 * **[User Flow](./docs/userflow.md)**: documented steps for application usage for the role 'borrower' and 'staff'.
 
 ## Assignment 3 deliverables:
-### Architecture Requirements
+### Requirements
+
+1.	Responsive App & Clear States: adapts to desktop, tablet and phone screens using shared layout pieces. It shows loading indicators, empty messages, confirmations, and error notices without refreshing the page.
+2. Added Role/User based operations: The role of `staff` was already included in the problem solution devised during requirements analysis phase of WDLC (introduced in assignment1). Now Staff based operations are included such as separate login, dahsboard with actions etc.  
+3.	REST API & Database: Backend exposes structured data routes backed by a database with sample/seed records, validation, and status responses for valid/failed requests.
+4.	Logins, Permissions & Secrets: Accounts use encrypted passwords, server-side checks, separate borrower and staff sign-in paths, role-based access to management views, and environment variables via .env so credentials stay out of GitHub.
+5.	Filtering, Staff Queue & Tests: Users can search and filter equipment with live badges, while staff get a new dashboard to review due dates and confirm or cancel orders, backed by tests for both allowed and blocked actions.
+6.	Setup & Project History: Local run steps and the progression across Assignments 1, 2 and 3 are already recorded in the README.
 
 
 ### Technical Implementation 
