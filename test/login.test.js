@@ -1,7 +1,15 @@
-import { describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { startTestApp } from "./helpers/testApp.js";
 
-const LOGIN_URL = "http://127.0.0.1:5000/user/login";
+let testApp;
+let LOGIN_URL;
+
+before(async () => {
+	testApp = await startTestApp("login");
+	LOGIN_URL = `${testApp.baseUrl}/user/login`;
+});
+after(() => testApp.stop());
 
 const VALID_EMAIL = "aa.bese24seecs@nust.edu.pk";
 const VALID_PASSWORD = "Student1";

@@ -1,12 +1,12 @@
 
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import mongoose from "../backend/node_modules/mongoose/index.js";
+import { startTestApp } from "./helpers/testApp.js";
 
-const BASE_URL = "http://127.0.0.1:5000";
-const LOGIN_URL = `${BASE_URL}/user/login`;
-const CHECKOUT_URL = `${BASE_URL}/checkout`;
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/gearrig_db";
+let testApp;
+let mongoose;
+let LOGIN_URL;
+let CHECKOUT_URL;
 
 const TEST_CREDENTIALS = {
   email: 'aa.bese24seecs@nust.edu.pk',
@@ -346,14 +346,17 @@ async function testCheckoutValidSessionNoproductValidReturnDate() {
 describe("POST /checkout partition tests", () => {
   before(async () => {
         suiteStartDate = new Date();
-        await mongoose.connect(MONGODB_URI);
+        testApp = await startTestApp("checkout");
+        mongoose = testApp.mongoose;
+        LOGIN_URL = `${testApp.baseUrl}/user/login`;
+        CHECKOUT_URL = `${testApp.baseUrl}/checkout`;
         await loginAndInitSession(TEST_CREDENTIALS.email, TEST_CREDENTIALS.password);
         await seedTestProduct();
     });
 
     after(async () => {
         await cleanupSuiteRecords();
-        await mongoose.disconnect();
+        await testApp.stop();
     });
 
   it("passes when session, product, stock, and return_date are valid",
