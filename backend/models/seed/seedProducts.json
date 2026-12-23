@@ -1,0 +1,58 @@
+[
+    {
+        "prod_id": 1,
+        "name": "Spotlight",
+        "description": "18W golden beam, adjustable mount",
+        "amount_stock": 20,
+        "categories": ["Electronics", "Staging"],
+        "colours": ["Gold"]
+    },
+    {
+        "prod_id": 2,
+        "name": "Flood Light",
+        "description": "20W wide-angle LED, IP65 rated",
+        "amount_stock": 20,
+        "categories": ["Electronics"],
+        "colours": ["White"]
+    },
+    {
+        "prod_id": 3,
+        "name": "Velvet Carpet",
+        "description": "Linen-backed crimson runner, 10m roll",
+        "amount_stock": 20,
+        "categories": ["Staging"],
+        "colours": ["Red"]
+    },
+    {
+        "prod_id": 4,
+        "name": "Speakers",
+        "description": "150dB peak SPL, dual XLR/TRS input",
+        "amount_stock": 20,
+        "categories": ["Electronics"],
+        "colours": []
+    },
+    {
+        "prod_id": 5,
+        "name": "Microphone",
+        "description": "-54dBV/Pa sensitivity",
+        "amount_stock": 20,
+        "categories": ["Electronics"],
+        "colours": []
+    },
+    {
+        "prod_id": 6,
+        "name": "RGB LED Strip",
+        "description": "Flexible 5m strip",
+        "amount_stock": 20,
+        "categories": ["Electronics", "Staging"],
+        "colours": ["Red", "Green", "Blue"]
+    },
+    {
+        "prod_id": 7,
+        "name": "Gaffer Roll",
+        "description": "50mm matte cloth tape, 25m roll",
+        "amount_stock": 20,
+        "categories": [],
+        "colours": ["Orange"]
+    }
+]

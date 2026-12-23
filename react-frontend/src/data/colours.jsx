@@ -1,0 +1,1 @@
+export const COLOURS = ["Red", "Black", "Gold", "Green", "Blue", "White"];

@@ -1,0 +1,42 @@
+[
+  {
+    "email": "tariq.depot@nust.edu.pk",
+    "password_hash": "$2y$10$UOQkVNj3/xvYedU9wZGXTeCoK6MmR7WTux62oqbQc8RcI9jy3gtXK",
+    "role": "staff"
+  },
+  {
+    "email": "ayesha.depot@nust.edu.pk",
+    "password_hash": "$2y$10$rex0wbPWCns5CWhUlYdUDuJXloenKptYppf5zZHIFKAYcxQnco0Zm",
+    "role": "staff"
+  },
+  {
+    "email": "aa.bese24seecs@nust.edu.pk",
+    "password_hash": "$2y$10$44fB0j0NvvrW9H5lreuZZODHJ9MiBzKVI6Amu4JV2/hFoTzWnHUCu",
+    "role": "student"
+  },
+  {
+    "email": "bb.bese26seecs@nust.edu.pk",
+    "password_hash": "$2y$10$5stUGVL7NRM6RO.JMnlQ7OxYREMA5mIM4F.8Lga69n6Nonhtsf/9G",
+    "role": "student"
+  },
+  {
+    "email": "cc.beee23seecs@nust.edu.pk",
+    "password_hash": "$2y$10$BCW8HycHpGLLxc..vlc.wuzV1ioJ18golMbYzg5Wq27tl83wE2ULa",
+    "role": "student"
+  },
+  {
+    "email": "dd.beee23seecs@nust.edu.pk",
+    "password_hash": "$2y$10$OJ7/oGx9YDHLkG.Wp9b7Bu7yFTGQ.ULThqFAttnlln2CNL4CxnLa2",
+    "role": "student"
+  },
+  {
+    "email": "ee.bsds25seecs@nust.edu.pk",
+    "password_hash": "$2y$10$3aXfca0kpoZklURaJizcW.sNiXkvcWYx3tDOqcpRAhvTqJzbaM/zK",
+    "role": "student"
+  },
+  {
+    "email": "ff.bese24seecs@nust.edu.pk",
+    "password_hash": "$2y$10$rFbA34rOpyYeCbmWRUkWDuN6X.bUQtO.UCqYeCgA0efl0FG/QJr6G",
+    "role": "student"
+  }
+]
