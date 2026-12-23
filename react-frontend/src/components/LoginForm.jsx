@@ -32,22 +32,22 @@ export default function LoginForm({ onSubmit, disabled }) {
     return(
         <>
         <form id="login-form" method="post" onSubmit={formSubmit}>
-            {error && <p className="error-msg">{error}</p>}
+            {error && <p className="notice notice--error" role="alert">{error}</p>}
             <div className="form-group">
                 <label htmlFor="login-email">University Email</label>
-                <input type="email" id="login-email" name="email" required 
-                    pattern=".+@nust\.edu\.pk$" placeholder="student@nust.edu.pk" 
+                <input type="email" autoComplete="email" id="login-email" name="email" required 
+                    pattern=".+@nust\.edu\.pk" placeholder="student@nust.edu.pk" 
                     value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
 
             <div className="form-group">
                 <label htmlFor="login-password">Password</label>
-                <input type="text" id="login-password" name="password" required
+                <input type="password" autoComplete="current-password" id="login-password" name="password" required
                     minLength="6" placeholder="Enter your password" value={password} 
                     onChange={(e) => setPassword(e.target.value)} />
             </div>
 
-            <button type="submit" id="login-submit-btn" disabled={disabled}>Sign In</button>
+            <button type="submit" id="login-submit-btn" className="btn btn-block" disabled={disabled}>{disabled ? "Signing in..." : "Sign In"}</button>
         </form>
         </>
     );

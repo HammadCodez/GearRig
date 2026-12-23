@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import Title from '../components/Title.jsx';
 import Navbar from '../components/Navbar.jsx';
@@ -8,8 +7,7 @@ import FooterGrid from '../components/FooterGrid.jsx';
 
 import { submitLogin } from '../services/authApi.js';
 
-export default function Login({ isStaff, mode = 'user', onAuthSuccess }) {
-  	const navigate = useNavigate();
+export default function Login({ mode = 'user', onAuthSuccess, ...shared }) {
 	const [loading, setLoading] = useState(false);
 	const [authError, setAuthError] = useState('');
 
@@ -24,10 +22,8 @@ export default function Login({ isStaff, mode = 'user', onAuthSuccess }) {
 				return;
 			}
 
-			onAuthSuccess?.(data.user);
-
-			const destination = data.redirectTo || (data.user.isStaff ? '/staff/dashboard' : '/cart');
-			navigate(destination, { replace: true });
+			// App redirects away from this page as soon as it knows the user
+			onAuthSuccess(data.user);
 		} catch (err) {
 			setAuthError(err.message || 'Network error. Please try again.');
 		} finally {
@@ -38,9 +34,8 @@ export default function Login({ isStaff, mode = 'user', onAuthSuccess }) {
   return (
 		<>
 		<Title title={mode === 'staff' ? 'Staff Login' : 'Login'} />
-		<Navbar isStaff={isStaff} />
-		{authError && <p className="status-msg error-msg">{authError}</p>}
-		<LoginWrapper mode={mode} onSubmit={handleSubmit} disabled={loading} />
+		<Navbar {...shared} />
+		<LoginWrapper mode={mode} error={authError} onSubmit={handleSubmit} disabled={loading} />
 		<FooterGrid hasLocation={false} />
 		</>
   );

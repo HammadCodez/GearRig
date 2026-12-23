@@ -3,23 +3,20 @@ import CartItemInfo from "./CartItemInfo.jsx";
 import CartItemControl from "./CartItemControl.jsx";
 import CartItemRemoveBtn from "./CartItemRemoveBtn.jsx";
 
-export default function CartCell({ item, quantity, imageSource, 
+export default function CartCell({ item, quantity, imageSource,
     onIncrement, onDecrement, onRemove }) {
-    const id = item.prod_id ?? item.id;
-
-    if (!item) return null;
-
     return (
         <div className="cart-cell-item">
-        <CartItemImgBox imageSrc={imageSource} alt={item.name} />
-        <CartItemInfo name={item.name} desc={item.description} />
-        <CartItemControl
-            dataId={id}
-            quantity={quantity ?? 1}
-            onIncrement={onIncrement}
-            onDecrement={onDecrement}
-        />
-        <CartItemRemoveBtn dataId={id} onRemove={onRemove} />
+            <CartItemImgBox imageSrc={imageSource} alt="" />
+            <div className="cart-item-info">
+                <CartItemInfo name={item.name} desc={item.description} />
+                {quantity > item.amount_stock && (
+                    <span className="alert-label">Only {item.amount_stock} available</span>
+                )}
+            </div>
+            <CartItemControl dataId={item.prod_id} name={item.name} quantity={quantity} max={item.amount_stock}
+                onIncrement={onIncrement} onDecrement={onDecrement} />
+            <CartItemRemoveBtn dataId={item.prod_id} name={item.name} onRemove={onRemove} />
         </div>
     );
 }

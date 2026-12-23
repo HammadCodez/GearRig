@@ -100,6 +100,19 @@ body{
     text-decoration: underline;
 }
 
+#navbar-wrapper li button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+#navbar-wrapper li button:hover,
+#navbar-links a.active {
+    text-decoration: underline;
+    text-underline-offset: 0.35rem;
+}
+
 #hero-wrapper {
     width: 100%;
     box-sizing: border-box;
@@ -280,6 +293,7 @@ body{
 }
 
 .component-filter:hover .filter-unit-holder,
+.component-filter:focus-within .filter-unit-holder,
 .component-filter.is-open .filter-unit-holder {
     display: flex;
 }
@@ -296,6 +310,13 @@ body{
     border-radius: 0.4rem;
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
     z-index: 25;
+}
+
+.filter-label {
+    border: none;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
 }
 
 .filter-unit {
@@ -522,7 +543,7 @@ body{
 }
 
 .status-available .status-text {
-    color: var(--color-green);
+    color: var(--color-green-dark);
 }
 
 .status-unavailable .status-dot {
@@ -535,7 +556,7 @@ body{
 .prod-action-btn {
     margin: 0 1.5rem 1.25rem 1.5rem;
     background-color: var(--secondary-color);
-    color: var(--color-white);
+    color: var(--primary-color);
     font-family: 'JetBrainsMono', monospace, consolas, serif;
     font-size: 0.9rem;
     font-weight: bold;
@@ -548,8 +569,9 @@ body{
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.prod-action-btn:hover {
-    background-color: var(--primary-color-accent-medium)
+.prod-action-btn:hover:not(:disabled) {
+    background-color: var(--primary-color-accent-medium);
+    color: var(--color-white);
 }
 
 .prod-action-btn:disabled {
@@ -743,7 +765,7 @@ body{
 
 .status-confirmed {
     background-color: color-mix(in srgb, var(--color-green) 14%, transparent);
-    color: var(--color-green);
+    color: var(--color-green-dark);
     border: 1px solid var(--color-green);
 }
 
@@ -821,6 +843,15 @@ body{
     cursor: not-allowed;
 }
 
+.btn-block {
+    width: 100%;
+}
+
+.page-loading,
+.page-notice {
+    margin: 2rem;
+}
+
 .btn-outline {
     background-color: transparent;
     color: var(--primary-color);
@@ -846,6 +877,10 @@ body{
     min-height: 2.25rem;
     padding: 0.4rem 0.75rem;
     font-size: 0.78rem;
+}
+
+.btn-small + .btn-small {
+    margin-left: 0.5rem;
 }
 
 :focus-visible {
@@ -1061,7 +1096,7 @@ body{
 }
 
 /* On small screens each product becomes a card and each number shows its label */
-@media (max-width: 767px) {
+@media (max-width: 900px) {
     .stock-table thead {
         display: none;
     }
@@ -1265,6 +1300,10 @@ body{
     box-sizing: border-box;
 }
 
+.checkout-wrapper .notice {
+    margin-bottom: 1.25rem;
+}
+
 .checkout-form {
     display: flex;
     flex-direction: column;
@@ -1293,7 +1332,6 @@ body{
     border: 1.5px solid rgba(196, 53, 194, 0.4);
     border-radius: 4px;
     padding: 0.75rem 1rem;
-    outline: none;
     transition: border-color 0.2s ease;
 }
 
@@ -1384,6 +1422,10 @@ body{
     text-align: center;
 }
 
+#login-card .card-link {
+    margin: 1.25rem 0 0;
+}
+
 #login-form .form-group {
     display: flex;
     flex-direction: column;
@@ -1441,6 +1483,7 @@ body{
 }
 
 .footer-grid{
+    box-sizing: border-box;
     width:fit-content;
     margin: 0 auto;
     padding: 0 2rem;
@@ -1509,6 +1552,7 @@ body{
 }
 
 #footer-detailed-wrapper{
+    box-sizing: border-box;
     margin-top: 4rem;
     padding: 8rem 0;
     padding-bottom: 8rem;
@@ -1763,6 +1807,7 @@ body{
         flex-direction: column;
         width: 100%;
         max-width: 280px;
+        margin: 0 auto;
     }
     .cta-btn {
         width: 100%;
@@ -1777,6 +1822,11 @@ body{
         padding-right: 1rem;
         flex-direction: column;
         align-items: stretch;
+    }
+
+    /* In a column the desktop basis of 65rem would become the height */
+    .search-bar {
+        flex: none;
     }
 
     .component-filter,

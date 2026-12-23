@@ -1,0 +1,20 @@
+# Render blueprint: one web service runs the API and serves the built website.
+# MONGODB_URI is entered in the Render dashboard and never stored in the repository.
+services:
+  - type: web
+    name: gearrig
+    runtime: node
+    plan: free
+    buildCommand: >-
+      npm ci --prefix backend &&
+      npm ci --include=dev --prefix react-frontend &&
+      VITE_API_URL=$RENDER_EXTERNAL_URL npm run build --prefix react-frontend
+    startCommand: npm start --prefix backend
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false

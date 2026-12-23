@@ -12,7 +12,7 @@ import { MOCK_IMG_LIST } from '../data/mockImg.jsx';
 import { COLOURS } from '../data/colours.jsx';
 import { CATEGORIES } from '../data/categories.jsx';
 
-export default function Catalogue({ isStaff, products, loading, error, addToCart}) {
+export default function Catalogue({ products, loading, error, cartItems, addToCart, ...shared }) {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState([]);
@@ -42,6 +42,12 @@ export default function Catalogue({ isStaff, products, loading, error, addToCart
     }
 
 
+    // The usual options, plus any that staff added with new equipment
+    const optionsFrom = (base, field) => [...new Set([...base, ...products.flatMap((item) => item[field] ?? [])])];
+    const categoryOptions = optionsFrom(CATEGORIES, "categories");
+    const colourOptions = optionsFrom(COLOURS, "colours");
+    const hasFilters = Boolean(searchQuery) || selectedCategory.length > 0 || selectedColour.length > 0;
+
     const filteredProducts = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         const activeCategories = selectedCategory.map((cat) => cat.toLowerCase());
@@ -69,10 +75,12 @@ export default function Catalogue({ isStaff, products, loading, error, addToCart
     return(
         <>
         <Title title={'Catalogue'}/>
-        <Navbar isStaff={isStaff}/>
+        <Navbar {...shared}/>
 
+        <main>
+        <h1 className="visually-hidden">Equipment catalogue</h1>
         <div className="filter-container">
-            <div className="filter-wrapper">
+            <div className={`filter-wrapper ${hasFilters ? "has-active-filters" : ""}`}>
                 <SearchBar
                     value={searchQuery}
                     onChange={(e) =>
@@ -82,7 +90,7 @@ export default function Catalogue({ isStaff, products, loading, error, addToCart
                 {/* category filter */}
                 <Filter 
                     label={"Category"} 
-                    unitlist={CATEGORIES}
+                    unitlist={categoryOptions}
                     selectedValues={selectedCategory}
                     onToggle={toggleCategory}
                 />
@@ -90,7 +98,7 @@ export default function Catalogue({ isStaff, products, loading, error, addToCart
                 {/* colourfilter */}
                 <Filter 
                     label={"Colour"} 
-                    unitlist={COLOURS}
+                    unitlist={colourOptions}
                     selectedValues={selectedColour}
                     onToggle={toggleColour}    
                 />
@@ -121,19 +129,24 @@ export default function Catalogue({ isStaff, products, loading, error, addToCart
         
         {loading && 
             <>
-            <p className='status-msg'>Loading Equipment...</p>
+            <p className='status-msg' role='status'>Loading Equipment...</p>
             <LoadingSpinner />
             </>
         }
 
-        {error && <p className='status-msg error-msg'>{error}</p>}
+        {error && <p className='notice notice--error page-notice' role='alert'>{error}</p>}
+        {!loading && !error && filteredProducts.length === 0 && (
+            <p className='status-msg' role='status'>No equipment matches. Try clearing the filters.</p>
+        )}
         {!loading && !error && (
             <ProductGrid 
                 productList={filteredProducts} 
                 srcList={MOCK_IMG_LIST}
-                onAddToCart={addToCart}
+                cartItems={cartItems}
+                onAddToCart={shared.isStaff ? null : addToCart}
             />
         )}
+        </main>
 
         <FooterGrid hasLocation={false}/>
         </>

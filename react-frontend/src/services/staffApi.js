@@ -47,3 +47,11 @@ export function adjustStock(prodId, { action, quantity, note }) {
     method: "POST", body: { action, quantity, note },
   });
 }
+
+export function createProduct(product) {
+  return apiRequest("/staff/products", { method: "POST", body: product });
+}
+
+export function updateProduct(prodId, product) {
+  return apiRequest(`/staff/products/${prodId}`, { method: "PUT", body: product });
+}

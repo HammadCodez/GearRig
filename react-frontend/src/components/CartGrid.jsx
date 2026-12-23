@@ -1,33 +1,19 @@
 import CartCell from "./CartCell.jsx";
 import fallbackImg from "../assets/img/fallback.jpg";
 
-export default function CartGrid({ products=[], cartItemList = [], srcList = {},
+export default function CartGrid({ products = [], cartItemList = [], srcList = {},
     onIncrement, onDecrement, onRemove }) {
-    function getItemId(item) {
-		return item?.prod_id ?? item?.id;
-	}
-    
     return (
         <div className="cart-grid">
-        {cartItemList.map((item) => {
-            const id = item.prod_id ?? item.id;
-            const matchedProduct = products.find((p) => getItemId(p) === id);
-
-            const cellItem = matchedProduct ?? item;
-            // skip if cart item missing
-            if (!cellItem) {
-                console.error("No cart item!");
-                return null;
-            }
-            console.log(`Got cell Item:`);
-            console.log(cellItem);
-
-            return (
-                <CartCell key={id} item={cellItem} quantity={item.quantity} imageSource={srcList[id] ?? fallbackImg}
-                    onIncrement={onIncrement} onDecrement={onDecrement} onRemove={onRemove}
-                />
-            );
-        })}
+            {cartItemList.map(({ id, quantity }) => {
+                // Retired since it was added: still shown, so the borrower can remove it
+                const product = products.find((entry) => entry.prod_id === id)
+                    ?? { prod_id: id, name: "No longer available", description: "Remove this item to continue", amount_stock: 0 };
+                return (
+                    <CartCell key={id} item={product} quantity={quantity} imageSource={srcList[id] ?? fallbackImg}
+                        onIncrement={onIncrement} onDecrement={onDecrement} onRemove={onRemove} />
+                );
+            })}
         </div>
     );
 }

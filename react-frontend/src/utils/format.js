@@ -37,3 +37,11 @@ export function sentenceCase(value = "") {
 export function personName(person) {
     return person?.name || person?.email || "Unknown";
 }
+
+// Value for a date input, counted in the reader's own calendar
+export function dayInput(daysAhead = 0, monthsAhead = 0) {
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth() + monthsAhead, now.getDate() + daysAhead);
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

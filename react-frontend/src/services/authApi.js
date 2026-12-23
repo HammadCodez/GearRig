@@ -1,16 +1,20 @@
+import { apiRequest } from "./apiClient.js";
 import { loginStaff } from "./staffApi.js";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+export function loginUser(email, password) {
+  return apiRequest("/user/login", { method: "POST", body: { email, password } });
+}
 
-export async function loginUser(email, password) {
-  const res = await fetch(`${API_BASE}/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ email, password }),
-  });
-  const data = await res.json();
-  return { ok: res.ok, status: res.status, data };
+export function registerUser({ name, email, password }) {
+  return apiRequest("/user/register", { method: "POST", body: { name, email, password } });
+}
+
+export function fetchCurrentUser() {
+  return apiRequest("/user/me");
+}
+
+export function logoutUser() {
+  return apiRequest("/user/logout", { method: "POST" });
 }
 
 export async function submitLogin(email, password, mode = "user") {

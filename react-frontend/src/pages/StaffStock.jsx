@@ -3,7 +3,10 @@ import Title from "../components/Title.jsx";
 import Navbar from "../components/Navbar.jsx";
 import LoadingSpinner from "../components/LoadingSpinner.jsx";
 import AdjustStockForm from "../components/AdjustStockForm.jsx";
-import { adjustStock, fetchAdjustments, fetchInventory } from "../services/staffApi.js";
+import ProductForm from "../components/ProductForm.jsx";
+import {
+    adjustStock, createProduct, fetchAdjustments, fetchInventory, updateProduct,
+} from "../services/staffApi.js";
 import { formatMoment, personName, sentenceCase } from "../utils/format.js";
 
 const COLUMNS = [
@@ -15,13 +18,13 @@ const COLUMNS = [
     ["missing", "Missing"],
 ];
 
-export default function StaffStock({ isStaff, authUser }) {
+export default function StaffStock({ onStockChanged, ...shared }) {
     const [inventory, setInventory] = useState(null);
     const [adjustments, setAdjustments] = useState([]);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
-    const [selectedId, setSelectedId] = useState(null);
+    const [open, setOpen] = useState(null); // { form: "adjust" | "edit" | "add", prodId }
 
     const load = useCallback(async () => {
         const [stock, log] = await Promise.all([fetchInventory(), fetchAdjustments()]);
@@ -35,27 +38,28 @@ export default function StaffStock({ isStaff, authUser }) {
         load();
     }, [load]);
 
-    async function handleAdjust(product, values) {
+    async function save(action, successText) {
         setBusy(true);
         setError("");
         setMessage("");
-        const res = await adjustStock(product.prod_id, values);
+        const res = await action();
         await load();
         if (res.ok) {
-            setMessage(`Stock corrected for ${product.name}.`);
-            setSelectedId(null);
+            setMessage(successText);
+            setOpen(null);
+            onStockChanged(); // the catalogue shows the same counts
         } else {
             setError(res.data.error);
         }
         setBusy(false);
     }
 
-    const selected = inventory?.rows.find((row) => row.prod_id === selectedId);
+    const selected = inventory?.rows.find((row) => row.prod_id === open?.prodId);
 
     return (
         <>
             <Title title="GearRig - Stock" />
-            <Navbar isStaff={isStaff} authUser={authUser} />
+            <Navbar {...shared} />
             <main className="staff-dashboard">
                 <header className="staff-dashboard__header">
                     <h1>Stock reconciliation</h1>
@@ -80,10 +84,27 @@ export default function StaffStock({ isStaff, authUser }) {
                             <div><dt>Overdue</dt><dd>{inventory.totals.overdue}</dd></div>
                         </dl>
 
-                        {selected && (
+                        {!open && (
+                            <div className="btn-row">
+                                <button type="button" className="btn" onClick={() => setOpen({ form: "add" })}>Add equipment</button>
+                            </div>
+                        )}
+                        {open?.form === "add" && (
+                            <ProductForm busy={busy} onClose={() => setOpen(null)}
+                                onSubmit={(values) => save(() => createProduct(values), `${values.name} added.`)} />
+                        )}
+                        {open?.form === "edit" && selected && (
+                            <ProductForm key={selected.prod_id} product={selected} busy={busy} onClose={() => setOpen(null)}
+                                onSubmit={(values) => save(
+                                    () => updateProduct(selected.prod_id, values), `${values.name} updated.`
+                                )} />
+                        )}
+                        {open?.form === "adjust" && selected && (
                             <AdjustStockForm key={selected.prod_id} product={selected} busy={busy}
-                                onClose={() => setSelectedId(null)}
-                                onSubmit={(values) => handleAdjust(selected, values)} />
+                                onClose={() => setOpen(null)}
+                                onSubmit={(values) => save(
+                                    () => adjustStock(selected.prod_id, values), `Stock corrected for ${selected.name}.`
+                                )} />
                         )}
 
                         {inventory.rows.length === 0 ? <p className="empty-note">No equipment has been added yet.</p> : (
@@ -100,7 +121,7 @@ export default function StaffStock({ isStaff, authUser }) {
                                     {inventory.rows.map((row) => (
                                         <tr key={row.prod_id}>
                                             <th scope="row">
-                                                {row.name}
+                                                {row.name}{!row.is_active && " (retired)"}
                                                 {row.difference !== 0 && (
                                                     <span className="alert-label">
                                                         {Math.abs(row.difference)} {row.difference > 0 ? "unexplained" : "too many"}
@@ -109,9 +130,14 @@ export default function StaffStock({ isStaff, authUser }) {
                                             </th>
                                             {COLUMNS.map(([key, label]) => <td key={key} data-label={label}>{row[key]}</td>)}
                                             <td className="stock-table__actions">
-                                                <button type="button" className="btn btn-small" onClick={() => setSelectedId(row.prod_id)}
+                                                <button type="button" className="btn btn-small" onClick={() => setOpen({ form: "adjust", prodId: row.prod_id })}
                                                     aria-label={`Correct stock of ${row.name}`}>
                                                     Correct
+                                                </button>
+                                                <button type="button" className="btn btn-small btn-outline"
+                                                    onClick={() => setOpen({ form: "edit", prodId: row.prod_id })}
+                                                    aria-label={`Edit ${row.name}`}>
+                                                    Edit
                                                 </button>
                                             </td>
                                         </tr>

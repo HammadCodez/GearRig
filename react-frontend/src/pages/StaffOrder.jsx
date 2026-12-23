@@ -13,7 +13,7 @@ import {
 } from "../services/staffApi.js";
 import { formatDay, formatMoment, personName } from "../utils/format.js";
 
-export default function StaffOrder({ isStaff, authUser }) {
+export default function StaffOrder(shared) {
     const { orderId } = useParams();
     const [order, setOrder] = useState(null);
     const [error, setError] = useState("");
@@ -60,7 +60,7 @@ export default function StaffOrder({ isStaff, authUser }) {
     return (
         <>
             <Title title={order ? `GearRig - ${order.order_number}` : "GearRig - Order"} />
-            <Navbar isStaff={isStaff} authUser={authUser} />
+            <Navbar {...shared} />
             <main className="staff-dashboard">
                 <p><Link to="/staff/dashboard">Back to the queue</Link></p>
                 {error && <p className="notice notice--error" role="alert">{error}</p>}
