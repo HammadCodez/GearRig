@@ -43,7 +43,6 @@ Zainab Mobin designed and built the original application alone. This includes th
 
 ### Group project phase
 
-The code of this phase was prepared with Claude Code in a session shared by the team, run by Muhammad Hammad Butt. Each member then added their own area to this repository from their own account.
 
 **Muhammad Hammad Butt** (`hammdcodez`):
 
