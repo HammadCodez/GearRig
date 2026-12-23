@@ -2,24 +2,22 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import BorrowOrder from "../models/BorrowOrder.js";
 import User from "../models/User.js";
+import { requireStaff } from "../middleware/auth.js";
+import {
+  approveOrder,
+  cancelOrder,
+  getOrder,
+  handOverOrder,
+  packItem,
+  presentOrder,
+  recordReturn,
+} from "../services/fulfilmentService.js";
+import { adjustStock, getReconciliation, listAdjustments } from "../services/inventoryService.js";
 
 const router = Router();
 
 function normalizeRole(role) {
   return typeof role === "string" ? role.trim().toLowerCase() : "";
-}
-
-function requireStaff(req, res, next) {
-  const userId = req.session?.userId;
-  const role = normalizeRole(req.session?.role);
-
-  if (!userId) {
-    return res.status(401).json({ ok: false, error: "Not authenticated" });
-  }
-  if (role !== "staff") {
-    return res.status(403).json({ ok: false, error: "Staff access required" });
-  }
-  return next();
 }
 
 // Public staff login (mounted at /staff/login)
@@ -114,121 +112,86 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// Protected staff order routes
-router.get("/orders", requireStaff, async (req, res) => {
-  try {
-    const orders = await BorrowOrder.find({})
-      .populate("user", "name email student_id role")
-      .populate("issue_staff", "name email role")
-      .populate("items.return_logs.receive_staff", "name email role")
-      .sort({ due_date: 1, order_date: -1 })
-      .lean();
+// Everything below needs a staff session
+router.use(requireStaff);
 
-    const pending = [];
-    const confirmed = [];
-    const partiallyReturned = [];
-    const returned = [];
-    const cancelled = [];
+router.get("/orders", async (req, res) => {
+  const found = await BorrowOrder.find({})
+    .populate("user", "name email")
+    .populate("issue_staff", "name email")
+    .sort({ due_date: 1, order_date: -1 })
+    .lean();
+  const orders = found.map((order) => presentOrder(order));
+  const withStatus = (...statuses) => orders.filter((order) => statuses.includes(order.status));
 
-    for (const order of orders) {
-      switch (order.status) {
-        case "PENDING":
-          pending.push(order);
-          break;
-        case "CONFIRMED":
-          confirmed.push(order);
-          break;
-        case "PARTIALLY_RETURNED":
-          partiallyReturned.push(order);
-          break;
-        case "RETURNED":
-          returned.push(order);
-          break;
-        case "CANCELLED":
-          cancelled.push(order);
-          break;
-        default:
-          break;
-      }
-    }
-
-    const dueQueue = [...confirmed, ...partiallyReturned].sort(
-      (a, b) => new Date(a.due_date) - new Date(b.due_date)
-    );
-
-    pending.sort((a, b) => new Date(b.order_date) - new Date(a.order_date));
-
-    return res.status(200).json({
-      ok: true,
-      due_queue: dueQueue,
-      panels: {
-        pending,
-        confirmed,
-        partially_returned: partiallyReturned,
-        returned,
-        cancelled,
-      },
-    });
-  } catch (err) {
-    console.error("Staff orders fetch error:", err);
-    return res.status(500).json({ ok: false, error: "Failed to load staff orders" });
-  }
+  return res.status(200).json({
+    ok: true,
+    // nearest due date first
+    due_queue: withStatus("CONFIRMED", "PARTIALLY_RETURNED"),
+    panels: {
+      // longest waiting first
+      pending: withStatus("PENDING").sort((a, b) => a.order_date - b.order_date),
+      approved: withStatus("APPROVED").sort((a, b) => a.approved_at - b.approved_at),
+      confirmed: withStatus("CONFIRMED"),
+      partially_returned: withStatus("PARTIALLY_RETURNED"),
+      returned: withStatus("RETURNED"),
+      cancelled: withStatus("CANCELLED"),
+    },
+  });
 });
 
-router.patch("/orders/:orderId/confirm", requireStaff, async (req, res) => {
-  try {
-    const updated = await BorrowOrder.findOneAndUpdate(
-      { _id: req.params.orderId, status: "PENDING" },
-      {
-        $set: {
-          status: "CONFIRMED",
-          issue_staff: req.session.userId,
-        },
-      },
-      { new: true }
-    )
-      .populate("user", "name email student_id role")
-      .populate("issue_staff", "name email role")
-      .lean();
-
-    if (!updated) {
-      return res
-        .status(404)
-        .json({ ok: false, error: "Pending order not found or already processed" });
-    }
-
-    return res.status(200).json({ ok: true, order: updated });
-  } catch (err) {
-    console.error("Confirm order error:", err);
-    return res.status(500).json({ ok: false, error: "Failed to confirm order" });
-  }
+router.get("/orders/:orderId", async (req, res) => {
+  res.json({ ok: true, order: await getOrder(req.params.orderId) });
 });
 
-router.patch("/orders/:orderId/cancel", requireStaff, async (req, res) => {
-  try {
-    const updated = await BorrowOrder.findOneAndUpdate(
-      {
-        _id: req.params.orderId,
-        status: { $in: ["PENDING", "CONFIRMED"] },
-      },
-      { $set: { status: "CANCELLED" } },
-      { new: true }
-    )
-      .populate("user", "name email student_id role")
-      .populate("issue_staff", "name email role")
-      .lean();
+router.patch("/orders/:orderId/approve", async (req, res) => {
+  const order = await approveOrder({ orderId: req.params.orderId, staffId: req.session.userId });
+  res.json({ ok: true, order });
+});
 
-    if (!updated) {
-      return res
-        .status(404)
-        .json({ ok: false, error: "Order cannot be cancelled in its current state" });
-    }
+router.patch("/orders/:orderId/cancel", async (req, res) => {
+  const order = await cancelOrder({
+    orderId: req.params.orderId, staffId: req.session.userId, reason: req.body?.reason,
+  });
+  res.json({ ok: true, order });
+});
 
-    return res.status(200).json({ ok: true, order: updated });
-  } catch (err) {
-    console.error("Cancel order error:", err);
-    return res.status(500).json({ ok: false, error: "Failed to cancel order" });
-  }
+router.patch("/orders/:orderId/items/:itemId/pack", async (req, res) => {
+  const { packed, condition, notes } = req.body ?? {};
+  const order = await packItem({
+    orderId: req.params.orderId, itemId: req.params.itemId, packed, condition, notes,
+  });
+  res.json({ ok: true, order });
+});
+
+router.patch("/orders/:orderId/handover", async (req, res) => {
+  const order = await handOverOrder({ orderId: req.params.orderId, staffId: req.session.userId });
+  res.json({ ok: true, order });
+});
+
+router.post("/orders/:orderId/returns", async (req, res) => {
+  const { version, lines } = req.body ?? {};
+  const order = await recordReturn({
+    orderId: req.params.orderId, staffId: req.session.userId, version, lines,
+  });
+  res.status(201).json({ ok: true, order });
+});
+
+// Inventory reconciliation and manual corrections
+router.get("/inventory", async (req, res) => {
+  res.json({ ok: true, ...(await getReconciliation()) });
+});
+
+router.get("/inventory/adjustments", async (req, res) => {
+  res.json({ ok: true, adjustments: await listAdjustments() });
+});
+
+router.post("/inventory/:prodId/adjustments", async (req, res) => {
+  const { action, quantity, note } = req.body ?? {};
+  const product = await adjustStock({
+    prodId: req.params.prodId, staffId: req.session.userId, action, quantity, note,
+  });
+  res.status(201).json({ ok: true, product });
 });
 
 export default router;
