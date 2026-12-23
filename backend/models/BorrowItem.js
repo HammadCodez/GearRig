@@ -12,11 +12,11 @@ export const borrowItemSchema = new mongoose.Schema({
     qty_borrowed: { type: Number, required: true, min: 1 },
     condition_out_rating: {
         type: String,
-        enum: ["EXCELLENT", "GOOD", "FAIR", "DAMAGED", "BROKEN"],
-        required: true,
-        default: "FAIR",
+        enum: ["EXCELLENT", "GOOD", "FAIR", "DAMAGED", "BROKEN", null],
+        default: null, // recorded by staff while packing
     },
     condition_out_notes: { type: String, trim: true, default: null },
+    packed: { type: Boolean, default: false },
     return_logs: { type: [returnLogSchema], default: [] },
 });
 

@@ -168,8 +168,6 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
                 prod_id: productDoc.prod_id,
                 product_name: productDoc.name ?? `Product #${productDoc.prod_id}`,
                 qty_borrowed: requestedQty,
-                condition_out_rating: "FAIR",
-                condition_out_notes: null,
                 return_logs: [],
             };
 
