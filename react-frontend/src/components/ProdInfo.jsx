@@ -1,7 +1,7 @@
 export default function ProdInfo({ name, desc, categories = [], colours = [] }) {
     return (
         <div className="prod-info">
-            <h3 className="prod-name">{name}</h3>
+            <h2 className="prod-name">{name}</h2>
             <p className="prod-desc">{desc}</p>
             
             <div className="prod-badges">

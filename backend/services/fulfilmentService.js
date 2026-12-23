@@ -37,6 +37,7 @@ export async function getOrder(orderId) {
     requireObjectId(orderId, "order ID");
     const order = await BorrowOrder.findById(orderId)
         .populate("user", "name email")
+        .populate("event", "name venue event_date")
         .populate("issue_staff", "name email")
         .populate("history.by", "name email role")
         .populate("items.return_logs.receive_staff", "name email")
@@ -99,6 +100,10 @@ export async function releaseOrder({ orderId, staffId, from, to, reason }) {
         },
     })));
     return getOrder(orderId);
+}
+
+export function rejectOrder({ orderId, staffId, reason }) {
+    return releaseOrder({ orderId, staffId, reason, from: ["PENDING"], to: "REJECTED" });
 }
 
 export function cancelOrder({ orderId, staffId, reason }) {

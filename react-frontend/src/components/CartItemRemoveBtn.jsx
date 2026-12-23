@@ -1,6 +1,6 @@
-export default function CartItemRemoveBtn({ dataId, onRemove }) {
+export default function CartItemRemoveBtn({ dataId, name, onRemove }) {
     return (
-        <button type="button" className="cart-remove-btn" data-id={dataId}
+        <button type="button" className="cart-remove-btn" aria-label={`Remove ${name}`}
         onClick={() => onRemove?.(dataId)} >
             ×
         </button>

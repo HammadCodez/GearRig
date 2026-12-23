@@ -4,7 +4,8 @@ import Title from "../components/Title.jsx";
 import Navbar from "../components/Navbar.jsx";
 import LoadingSpinner from "../components/LoadingSpinner.jsx";
 import OrderCard from "../components/OrderCard.jsx";
-import { approveOrder, fetchStaffOrders } from "../services/staffApi.js";
+import ReasonForm from "../components/ReasonForm.jsx";
+import { approveOrder, fetchStaffOrders, rejectOrder } from "../services/staffApi.js";
 
 function Panel({ title, orders, emptyText, compact = false, renderActions }) {
   const Heading = compact ? "h3" : "h2";
@@ -29,6 +30,7 @@ export default function StaffDashboard(shared) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [rejectingId, setRejectingId] = useState(null);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -50,6 +52,7 @@ export default function StaffDashboard(shared) {
     setBusyId(order._id);
     setMessage("");
     const res = await action();
+    setRejectingId(null);
     // Reload in both cases: after a conflict the list on screen is out of date
     await loadOrders();
     if (res.ok) setMessage(`${order.order_number} ${successText}`);
@@ -59,11 +62,22 @@ export default function StaffDashboard(shared) {
 
   function pendingActions(order) {
     const busy = busyId === order._id;
+    if (rejectingId === order._id) {
+      return (
+        <ReasonForm label="Reason for rejecting" submitLabel="Reject request" busy={busy}
+          onClose={() => setRejectingId(null)}
+          onSubmit={(reason) => runAction(order, () => rejectOrder(order._id, reason), "rejected, stock restored.")} />
+      );
+    }
     return (
       <div className="btn-row">
         <button type="button" className="btn" disabled={busy}
           onClick={() => runAction(order, () => approveOrder(order._id), "approved and ready to pack.")}>
           Approve
+        </button>
+        <button type="button" className="btn btn-danger" disabled={busy}
+          onClick={() => setRejectingId(order._id)}>
+          Reject
         </button>
       </div>
     );
@@ -104,7 +118,7 @@ export default function StaffDashboard(shared) {
 
             <div className="staff-panels-archive">
               <Panel compact title="Closed" orders={panels.returned} emptyText="No closed orders yet." />
-              <Panel compact title="Cancelled" orders={panels.cancelled} emptyText="None." />
+              <Panel compact title="Rejected and cancelled" orders={panels.cancelled} emptyText="None." />
             </div>
           </>
         )}

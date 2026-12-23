@@ -12,22 +12,22 @@
     
     {
         "stageID":  "03",
-        "heading": "Authentication", 
-        "desc": "Verify student email & requested borrow duration"
+        "heading": "Request", 
+        "desc": "Link the equipment to your event & choose a return date"
     },
     {
         "stageID":  "04",
-        "heading": "Token Generation", 
-        "desc": "Get issued a secure Order Token after verification"
+        "heading": "Approval", 
+        "desc": "Depot staff approve the request, follow it under My Orders"
     },
     {
         "stageID":  "05",
         "heading": "Depot Claim", 
-        "desc": "Bring token proof to physical depot and claim equipment"
+        "desc": "Collect at the depot within 3 days, staff record the condition"
     },
     {
         "stageID":  "06",
         "heading": "Usage and Return", 
-        "desc": "Return gear within agreed duration"
+        "desc": "Return gear by the due date, staff check it back in"
     }
 ]

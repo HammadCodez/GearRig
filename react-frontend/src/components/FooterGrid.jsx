@@ -17,9 +17,9 @@ export default function FooterGrid({hasLocation}){
                     <div className="footer-grid-cell"> 
                         <div className="footer-heading" id="contact">REACH OUT</div>
                         <div className="footer-links">
-                            <a href="mail.to:gear.rig@email.com" target="_blank">Mail: gear.rig@email.com</a>
-                            <Link to="/" target="_blank">Official Website</Link>
-                            <a href="https://maps.app.goo.gl/MR4v8sxm2oeKmf226" target="_blank">Pickup point: Lobby, SEECS UG Block, NUST H12</a>
+                            <a href="mailto:gear.rig@email.com">Mail: gear.rig@email.com</a>
+                            <Link to="/">Official Website</Link>
+                            <a href="https://maps.app.goo.gl/MR4v8sxm2oeKmf226" target="_blank" rel="noreferrer">Pickup point: Lobby, SEECS UG Block, NUST H12</a>
                         </div>
                     </div>
 

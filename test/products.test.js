@@ -64,7 +64,7 @@ describe("equipment management", () => {
         assert.equal((await t.request("GET", "/product")).data.count, 0);
         const { status } = await t.request("POST", "/checkout", {
             cookie: student,
-            body: { items: [{ prod_id: id, quantity: 1 }], return_date: dateFromToday(3) },
+            body: { items: [{ prod_id: id, quantity: 1 }], return_date: dateFromToday(3), event_id: await t.createEvent(student) },
         });
         assert.equal(status, 409);
         await update(id, { is_active: true });

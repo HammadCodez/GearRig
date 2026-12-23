@@ -781,7 +781,8 @@ body{
     border: 1px solid var(--color-gray);
 }
 
-.status-cancelled {
+.status-cancelled,
+.status-rejected {
     background-color: rgba(220, 38, 38, 0.12);
     color: rgb(185, 28, 28);
     border: 1px solid rgba(220, 38, 38, 0.55);
@@ -845,6 +846,29 @@ body{
 
 .btn-block {
     width: 100%;
+}
+
+.card-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+}
+
+.card-grid h2,
+.next-step {
+    margin: 0;
+}
+
+.next-step {
+    font-weight: bold;
+}
+
+summary {
+    padding: 0.5rem 0;
+    cursor: pointer;
 }
 
 .page-loading,
@@ -1324,6 +1348,7 @@ body{
     color: var(--primary-color);
 }
 
+.form-group select,
 .form-group input {
     background-color: var(--color-gray-light);
     color: var(--color-black);

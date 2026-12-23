@@ -4,6 +4,7 @@ import Product from "../models/Product.js";
 import BorrowOrder from "../models/BorrowOrder.js";
 import User from "../models/User.js";
 import { ServiceError } from "./errors.js";
+import { getOwnEvent } from "./eventService.js";
 
 
 export class CheckoutError extends ServiceError {}
@@ -82,7 +83,7 @@ function validateDueDate(returnDate, baseDate = new Date()){
     return parsedDueDate;
 }
 
-export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, returnDate }) {
+export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, returnDate, eventId }) {
     const userObjectId = await resolveUserObjectId(sessionUserId, sessionUserEmail);
     if (!userObjectId) {
         throw new CheckoutError(401, "Unauthorized");
@@ -99,6 +100,14 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
     const parsedDueDate = validateDueDate(returnDate);
     if (Number.isNaN(parsedDueDate.getTime())) {
         throw new CheckoutError(400, "Valid return date is required");
+    }
+
+    const event = await getOwnEvent(String(userObjectId), eventId);
+    if (event.event_date < startOfTodayUtc()) {
+        throw new CheckoutError(400, "This event has already taken place");
+    }
+    if (parsedDueDate < event.event_date) {
+        throw new CheckoutError(400, "Return date cannot be before the event");
     }
 
     const requestedByProd = new Map();
@@ -179,6 +188,7 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
             order_date: new Date(),
             due_date: parsedDueDate,
             user: userObjectId,
+            event: event._id,
             issue_staff: null,
             items: orderItems,
         });

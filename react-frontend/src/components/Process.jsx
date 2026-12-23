@@ -10,6 +10,7 @@ export default function Process({processList}){
             
             { processList.map((stage) => (
                 <ProcessStage 
+                    key={stage.stageID}
                     num={stage.stageID}
                     heading={stage.heading}
                     desc={stage.desc}

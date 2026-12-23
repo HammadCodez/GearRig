@@ -1,8 +1,11 @@
 import express from "express";
+import BorrowOrder from "../models/BorrowOrder.js";
 import User from "../models/User.js";
 import { SESSION_COOKIE } from "../config/session.js";
+import { requireStudent } from "../middleware/auth.js";
 import { loginLimiter, registerLimiter } from "../middleware/rateLimit.js";
 import { endSession, publicUser, registerStudent, startSession, verifyLogin } from "../services/authService.js";
+import { presentOrder } from "../services/fulfilmentService.js";
 
 const router = express.Router();
 
@@ -42,6 +45,16 @@ router.post("/logout", async (req, res) => {
     await endSession(req);
     res.clearCookie(SESSION_COOKIE);
     res.json({ ok: true });
+});
+
+// The student's own orders, without details about individual staff members
+router.get("/orders", requireStudent, async (req, res) => {
+    const orders = await BorrowOrder.find({ user: req.session.userId })
+        .select("-issue_staff -history.by -items.return_logs.receive_staff")
+        .populate("event", "name venue event_date")
+        .sort({ order_date: -1 })
+        .lean();
+    res.json({ ok: true, orders: orders.map((order) => presentOrder(order)) });
 });
 
 export default router;

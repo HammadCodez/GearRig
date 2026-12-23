@@ -38,6 +38,7 @@ let validUserId = null;
 let testProdId = null;
 let testProductObjectId = null;
 let suiteStartDate = null;
+let testEventId = null;
 
 function formatUtcDate(date) {
     return date.toISOString().slice(0, 10);
@@ -177,6 +178,7 @@ async function sendCheckoutRequest({
             userId,
             items,
             return_date: returnDate,
+            event_id: testEventId,
         }),
     });
 
@@ -352,6 +354,7 @@ describe("POST /checkout partition tests", () => {
         CHECKOUT_URL = `${testApp.baseUrl}/checkout`;
         await loginAndInitSession(TEST_CREDENTIALS.email, TEST_CREDENTIALS.password);
         await seedTestProduct();
+        testEventId = await testApp.createEvent(sessionCookie);
     });
 
     after(async () => {

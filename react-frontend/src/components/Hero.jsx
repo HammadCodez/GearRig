@@ -10,7 +10,7 @@ export default function Hero(){
                 </div>
 
                 <p id="hero-subtitle">
-                    Fast, relaible gear management for urgent student production needs 
+                    Fast, reliable gear management for urgent student production needs 
                 </p>
                 <div id="hero-cta">
                     <Link to="/catalogue" className="cta-btn">Browse Catalogue</Link>

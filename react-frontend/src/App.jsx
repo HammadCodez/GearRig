@@ -10,6 +10,8 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Catalogue from './pages/Catalogue.jsx';
 import Cart from './pages/Cart.jsx';
+import MyOrders from './pages/MyOrders.jsx';
+import Events from './pages/Events.jsx';
 import NotFound from './pages/NotFound.jsx';
 import StaffDashboard from './pages/StaffDashboard.jsx';
 import StaffOrder from './pages/StaffOrder.jsx';
@@ -82,8 +84,8 @@ export default function App() {
 		setCartItems([]);
 	}
 
-	async function handleSubmitCheckout({ returnDate }) {
-		const result = await postCheckout({ items: cartItems, returnDate });
+	async function handleSubmitCheckout({ eventId, returnDate }) {
+		const result = await postCheckout({ items: cartItems, returnDate, eventId });
 		if (result.ok) setCartItems([]);
 		if (result.status === 401) setAuthUser(null); // the session ended
 		await loadProducts(); // stock changed, or was already different from what was shown
@@ -141,6 +143,8 @@ export default function App() {
 						onRemove={cartItemRemove}
 						handleSubmitCheckout={handleSubmitCheckout} />
 				} />
+				<Route path="/my-orders" element={guard('student', <MyOrders {...shared} />)} />
+				<Route path="/events" element={guard('student', <Events {...shared} />)} />
 				<Route path="/staff/dashboard" element={guard('staff', <StaffDashboard {...shared} />)} />
 				<Route path="/staff/order/:orderId" element={guard('staff', <StaffOrder {...shared} />)} />
 				<Route path="/staff/stock" element={guard('staff', <StaffStock {...shared} onStockChanged={loadProducts} />)} />

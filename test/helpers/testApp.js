@@ -61,6 +61,14 @@ export async function startTestApp(name) {
         return headers.get("set-cookie").split(";")[0];
     }
 
+    async function createEvent(cookie, daysAhead = 1) {
+        const { status, data } = await request("POST", "/event", {
+            cookie, body: { name: "Spring Gala", venue: "Main Hall", event_date: dateFromToday(daysAhead) },
+        });
+        assert.equal(status, 201, JSON.stringify(data));
+        return data.event._id;
+    }
+
     async function stop() {
         server.closeAllConnections();
         await new Promise((resolve) => server.close(resolve));
@@ -69,7 +77,7 @@ export async function startTestApp(name) {
         await mongoose.disconnect();
     }
 
-    return { baseUrl, request, login, stop, mongoose, User, Product, BorrowOrder };
+    return { baseUrl, request, login, createEvent, stop, mongoose, User, Product, BorrowOrder };
 }
 
 export function dateFromToday(days) {

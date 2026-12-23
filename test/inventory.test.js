@@ -40,8 +40,9 @@ async function inventoryRow() {
 
 describe("reconciliation", () => {
     it("counts pending orders as reserved", async () => {
+        const event_id = await t.createEvent(student);
         await t.request("POST", "/checkout", {
-            cookie: student, body: { items: [{ prod_id: 1, quantity: 4 }], return_date: dateFromToday(3) },
+            cookie: student, body: { items: [{ prod_id: 1, quantity: 4 }], return_date: dateFromToday(3), event_id },
         });
         const row = await inventoryRow();
         assert.equal(row.available, 6);

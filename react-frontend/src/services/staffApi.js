@@ -48,6 +48,10 @@ export function adjustStock(prodId, { action, quantity, note }) {
   });
 }
 
+export function rejectOrder(orderId, reason) {
+  return apiRequest(`/staff/orders/${orderId}/reject`, { method: "PATCH", body: { reason } });
+}
+
 export function createProduct(product) {
   return apiRequest("/staff/products", { method: "POST", body: product });
 }

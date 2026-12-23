@@ -19,6 +19,12 @@ export default function Navbar({ isStaff, authUser, onLogout }) {
                     ) : (
                         <li><NavLink to="/cart">CART</NavLink></li>
                     )}
+                    {authUser && !isStaff && (
+                        <>
+                            <li><NavLink to="/events">MY EVENTS</NavLink></li>
+                            <li><NavLink to="/my-orders">MY ORDERS</NavLink></li>
+                        </>
+                    )}
                     {authUser
                         ? <li><button type="button" onClick={onLogout}>LOG OUT</button></li>
                         : <li><NavLink to="/login">LOGIN</NavLink></li>}

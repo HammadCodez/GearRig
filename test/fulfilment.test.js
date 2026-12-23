@@ -15,11 +15,13 @@ import { dateFromToday, startTestApp, USERS } from "./helpers/testApp.js";
 let t;
 let staff;
 let student;
+let eventId;
 
 before(async () => {
     t = await startTestApp("fulfilment");
     staff = await t.login(USERS.staff);
     student = await t.login(USERS.student);
+    eventId = await t.createEvent(student);
 });
 after(() => t.stop());
 
@@ -37,7 +39,7 @@ const stock = (prodId) => t.Product.findOne({ prod_id: prodId }).lean();
 
 async function placeOrder(items = [{ prod_id: 1, quantity: 4 }, { prod_id: 2, quantity: 2 }]) {
     const { status, data } = await t.request("POST", "/checkout", {
-        cookie: student, body: { items, return_date: dateFromToday(7) },
+        cookie: student, body: { items, return_date: dateFromToday(7), event_id: eventId },
     });
     assert.equal(status, 200, JSON.stringify(data));
     return data.order_id;
@@ -82,6 +84,7 @@ describe("access to staff order routes", () => {
         ["GET", "/staff/orders"],
         ["GET", `/staff/orders/${id}`],
         ["PATCH", `/staff/orders/${id}/approve`],
+        ["PATCH", `/staff/orders/${id}/reject`],
         ["PATCH", `/staff/orders/${id}/cancel`],
         ["PATCH", `/staff/orders/${id}/items/${id}/pack`],
         ["PATCH", `/staff/orders/${id}/handover`],
@@ -135,6 +138,27 @@ describe("cancelling an order", () => {
     it("is refused after handover, because the equipment has left the depot", async () => {
         const order = await handedOverOrder();
         assert.equal((await patch(`${order._id}/cancel`, { reason: "Too late" })).status, 409);
+        assert.equal((await stock(1)).amount_stock, 6);
+    });
+});
+
+describe("rejecting a request", () => {
+    it("restores stock once and stores the reason", async () => {
+        const id = await placeOrder();
+        assert.equal((await patch(`${id}/reject`, { reason: " " })).status, 400);
+        // reject and cancel race: only one may put the stock back
+        const results = await Promise.all([
+            patch(`${id}/reject`, { reason: "Clashes with exams" }),
+            patch(`${id}/cancel`, { reason: "Student asked" }),
+        ]);
+        assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+        assert.equal((await stock(1)).amount_stock, 10);
+        await assertInventoryBalances();
+    });
+
+    it("is refused once the order is approved", async () => {
+        const order = await approvedOrder();
+        assert.equal((await patch(`${order._id}/reject`, { reason: "Changed mind" })).status, 409);
         assert.equal((await stock(1)).amount_stock, 6);
     });
 });

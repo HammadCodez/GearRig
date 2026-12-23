@@ -3,7 +3,7 @@ import ProdImgBox from "./ProdImgBox.jsx";
 import ProdInfo from "./ProdInfo.jsx";
 import ProdAvailable from "./ProdAvailable.jsx";
 
-export default function ProductCell({product, pathsrc, onAddToCart}){
+export default function ProductCell({product, pathsrc, inCart, onAddToCart}){
     return(
         <>
         <div className="product-cell">
@@ -15,7 +15,7 @@ export default function ProductCell({product, pathsrc, onAddToCart}){
                 colours={product.colours ?? []}
             />
             <ProdAvailable stock={product.amount_stock ?? 0} />
-            <ProductActionBtn prodID={product.prod_id} onAdd={onAddToCart} />
+            {onAddToCart && <ProductActionBtn product={product} inCart={inCart} onAdd={onAddToCart} />}
         </div>
         </>
     );

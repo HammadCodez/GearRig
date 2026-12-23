@@ -3,10 +3,11 @@ import {borrowItemSchema} from "./BorrowItem.js";
 
 /*
  * PENDING -> APPROVED -> CONFIRMED (handed over) -> PARTIALLY_RETURNED -> RETURNED
+ * PENDING -> REJECTED when staff refuse the request.
  * CANCELLED can only follow PENDING or APPROVED, while the equipment is still in the depot.
  */
 export const ORDER_STATUSES = [
-    "PENDING", "APPROVED", "CONFIRMED", "PARTIALLY_RETURNED", "RETURNED", "CANCELLED",
+    "PENDING", "APPROVED", "CONFIRMED", "PARTIALLY_RETURNED", "RETURNED", "CANCELLED", "REJECTED",
 ];
 
 // Audit trail: who did what, and when
@@ -31,6 +32,13 @@ export const borrowOrderSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required: true,
+    },
+    // Always set by checkout. Orders made before events existed have none.
+    event: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Event",
+        default: null,
+        index: true,
     },
     issue_staff: {
         type: mongoose.Schema.Types.ObjectId,

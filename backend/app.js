@@ -9,6 +9,7 @@ import { requireDB, getDBHealth } from "./config/db.js";
 import { createSessionMiddleware } from "./config/session.js";
 import productRoutes from "./routes/productRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import eventRoutes from "./routes/eventRoutes.js";
 import checkoutRoutes from "./routes/checkoutRoutes.js";
 import staffRoutes from "./routes/staffRoutes.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
@@ -61,6 +62,7 @@ app.use(createSessionMiddleware());
 
 app.use("/product", productRoutes);
 app.use("/user", userRoutes);
+app.use("/event", eventRoutes);
 app.use("/checkout", checkoutRoutes);
 app.use("/staff", staffRoutes);
 

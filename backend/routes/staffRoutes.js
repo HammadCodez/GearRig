@@ -11,6 +11,7 @@ import {
   packItem,
   presentOrder,
   recordReturn,
+  rejectOrder,
 } from "../services/fulfilmentService.js";
 import { adjustStock, getReconciliation, listAdjustments } from "../services/inventoryService.js";
 import { createProduct, updateProduct } from "../services/productService.js";
@@ -33,6 +34,7 @@ router.use(requireStaff);
 router.get("/orders", async (req, res) => {
   const found = await BorrowOrder.find({})
     .populate("user", "name email")
+    .populate("event", "name venue event_date")
     .populate("issue_staff", "name email")
     .sort({ due_date: 1, order_date: -1 })
     .lean();
@@ -50,7 +52,7 @@ router.get("/orders", async (req, res) => {
       confirmed: withStatus("CONFIRMED"),
       partially_returned: withStatus("PARTIALLY_RETURNED"),
       returned: withStatus("RETURNED"),
-      cancelled: withStatus("CANCELLED"),
+      cancelled: withStatus("CANCELLED", "REJECTED"),
     },
   });
 });
@@ -61,6 +63,13 @@ router.get("/orders/:orderId", async (req, res) => {
 
 router.patch("/orders/:orderId/approve", async (req, res) => {
   const order = await approveOrder({ orderId: req.params.orderId, staffId: req.session.userId });
+  res.json({ ok: true, order });
+});
+
+router.patch("/orders/:orderId/reject", async (req, res) => {
+  const order = await rejectOrder({
+    orderId: req.params.orderId, staffId: req.session.userId, reason: req.body?.reason,
+  });
   res.json({ ok: true, order });
 });
 
