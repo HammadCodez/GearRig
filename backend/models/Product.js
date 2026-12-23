@@ -15,6 +15,8 @@ const productSchema = new mongoose.Schema({
 	total_stock: { type: Number, min: 0, default: function () { return this.amount_stock; } },
 	damaged_stock: { type: Number, min: 0, default: 0 },
 	missing_stock: { type: Number, min: 0, default: 0 },
+	// false when staff retire it: hidden from borrowers, kept for old orders
+	is_active: { type: Boolean, default: true },
 	categories: [{ type: String, trim: true }],
 	colours: [{ type: String, trim: true }],
 }, {

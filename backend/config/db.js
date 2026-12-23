@@ -41,8 +41,8 @@ export async function requireDB(req, res, next) {
 	} catch (err) {
 		console.error("Database middleware check failed:", err.message);
 		res.status(503).json({
-		success: false,
-		message: "Database connection unavailable",
+			ok: false,
+			error: "Database connection unavailable",
 		});
 	}
 }

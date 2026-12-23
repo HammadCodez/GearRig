@@ -1,16 +1,12 @@
+import { randomInt } from "node:crypto";
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
 import BorrowOrder from "../models/BorrowOrder.js";
 import User from "../models/User.js";
+import { ServiceError } from "./errors.js";
 
 
-export class CheckoutError extends Error {
-    constructor(status, message, extra = {}) {
-        super(message);
-        this.status = status;
-        this.extra = extra;
-    }
-}   
+export class CheckoutError extends ServiceError {}
 
 async function resolveUserObjectId(sessionUserId, sessionUserEmail) {
     if (sessionUserId && mongoose.Types.ObjectId.isValid(String(sessionUserId))) {
@@ -35,7 +31,7 @@ async function resolveUserObjectId(sessionUserId, sessionUserEmail) {
 
 function generateOrderNumber() {
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    const rand = Math.floor(1000 + Math.random() * 9000);
+    const rand = randomInt(100000, 1000000);
     return `ORD-${stamp}-${rand}`;
 }
 
@@ -49,6 +45,10 @@ async function rollbackStock(deductedItems) {
     }
 }
 
+function startOfTodayUtc(baseDate = new Date()) {
+    return new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate()));
+}
+
 function validateDueDate(returnDate, baseDate = new Date()){
     if (typeof returnDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(returnDate.trim())) {
         throw new CheckoutError(400, "Valid return date is required");
@@ -59,10 +59,7 @@ function validateDueDate(returnDate, baseDate = new Date()){
         throw new CheckoutError(400, "Valid return date is required");
     }
 
-    const startOfTodayUtc = new Date(
-        Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate(), 0, 0, 0, 0)
-    );
-    if (parsedDueDate < startOfTodayUtc) {
+    if (parsedDueDate < startOfTodayUtc(baseDate)) {
         throw new CheckoutError(400, "Return date cannot be in the past");
     }
 
@@ -89,7 +86,7 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
     const userObjectId = await resolveUserObjectId(sessionUserId, sessionUserEmail);
     if (!userObjectId) {
         throw new CheckoutError(401, "Unauthorized");
-}
+    }
 
     if (!Array.isArray(items) || items.length === 0) {
         throw new CheckoutError(400, "Cart is empty");
@@ -128,7 +125,7 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
         // 1. Pre-check all items so we fail early with 409 before deducting anything
         const productDocs = new Map();
         for (const [prodId, requestedQty] of requestedByProd.entries()) {
-            const existingProduct = await Product.findOne({ prod_id: prodId })
+            const existingProduct = await Product.findOne({ prod_id: prodId, is_active: { $ne: false } })
                 .select("_id prod_id name amount_stock")
                 .lean();
 
@@ -147,6 +144,7 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
 
             const updatedProduct = await Product.findOneAndUpdate({
                     _id: productDoc._id,
+                    is_active: { $ne: false },
                     amount_stock: { $gte: requestedQty },
                 },{
                   $inc: { amount_stock: -requestedQty },
@@ -157,7 +155,6 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
             );
 
             if (!updatedProduct) {
-                await rollbackStock(deductedItems);
                 throw new CheckoutError(409, "Requested amount exceeds available stock", {
                 stock_exceeded: true,
                 });
@@ -175,22 +172,16 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
             orderItems.push(itemEntry);
         }
 
-        // 3. Create BorrowOrder; restore stock if order creation fails
-        let createdOrder;
-        try {
-            createdOrder = await BorrowOrder.create({
-                order_number: generateOrderNumber(),
-                status: "PENDING",
-                order_date: new Date(),
-                due_date: parsedDueDate,
-                user: userObjectId,
-                issue_staff: null,
-                items: orderItems,
-            });
-        } catch (orderErr) {
-            await rollbackStock(deductedItems);
-            throw orderErr;
-        }
+        // 3. Create BorrowOrder
+        const createdOrder = await BorrowOrder.create({
+            order_number: generateOrderNumber(),
+            status: "PENDING",
+            order_date: new Date(),
+            due_date: parsedDueDate,
+            user: userObjectId,
+            issue_staff: null,
+            items: orderItems,
+        });
 
         return {
             ok: true,
@@ -201,6 +192,8 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
             message: "Order placed successfully",
         };
     } catch (err) {
+        // Whatever went wrong, put back everything that was already deducted
+        await rollbackStock(deductedItems);
         if (err instanceof CheckoutError) throw err;
 
         console.error("GearRig checkout error:", err);
