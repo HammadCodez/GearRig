@@ -55,3 +55,14 @@ Staff ID is logged in all stated of order processing: `pending to confirmed`, `p
   * Staff logs each returned item in batch with conditions in a Return Log
   * Different staff members may process checkout, cancellation of order and return of batches.
   * Returned quantities are added back to stock.
+
+# Group Project Changes
+
+The rules above are from the individual assignments. The group project keeps them, with these changes. The full description is in the [project report](./report.md).
+
+- **Events:** every request belongs to one of the student's own events. The return date cannot be before the event.
+- **Approval:** `APPROVED` and `REJECTED` were added. Staff approve a request before packing it. A rejection needs a reason and restores the stock.
+- **Handover:** `CONFIRMED` still means handed over. It is only possible when every item is packed and its condition is recorded.
+- **Cancellation:** possible from `PENDING` and `APPROVED`, with a reason. Orders not collected 3 days after approval are flagged, and staff decide.
+- **Returns:** only units in usable condition go back to available stock. Damaged and missing units are counted separately.
+- **Email code:** the confirmation code at checkout is not implemented. Students register and log in instead.

@@ -1,165 +1,208 @@
-# GearRig : Event Equipment Checkout for University
+# GearRig: University Event Equipment Checkout
 
+GearRig is a web application for a university equipment depot. Students request spotlights, speakers, microphones and similar equipment for their events. Depot staff approve each request, pack it, hand it over and check it back in. At any moment the depot can see where every unit is: available, reserved, on loan, damaged or missing.
 
-<div style="display: flex; justify-content: center">
-<!-- 
-[![HTML](https://img.shields.io/badge/HTML-%23E34F26.svg?logo=html5&logoColor=white)](#)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000)](#)
-[![JSON](https://img.shields.io/badge/JSON-000?logo=json&logoColor=fff)](#)
-[![CSS](https://img.shields.io/badge/CSS-639?logo=css&logoColor=fff)](#) -->
+CS344 Web Engineering, Group Project 2026, NUST SEECS. Idea #30, Event Equipment Checkout.
 
-[![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?logo=mongodb&logoColor=white)](#)
-[![Express.js](https://img.shields.io/badge/Express.js-%23404d59.svg?logo=express&logoColor=%2361DAFB)](#)
-[![React](https://img.shields.io/badge/React-%2320232a.svg?logo=react&logoColor=%2361DAFB)](#)
-[![Node.test](https://img.shields.io/badge/Node.test-6DA55F?logo=node.js&logoColor=white)](#)
-[![Draw.io](https://img.shields.io/badge/draw.io-%23F08705.svg?logo=diagramsdotnet&logoColor=white)](#)
-[![Postman](https://img.shields.io/badge/Postman-FF6C37?logo=postman&logoColor=white)](#)
+- **Live website:** https://gearrig.vercel.app
+- **Live API status:** https://gearrig-api.onrender.com/health
+- **Project report:** [Markdown](docs/report.md), [PDF](docs/GearRig-Project-Report.pdf) or [Word](docs/GearRig-Project-Report.docx)
+- **Source code:** https://github.com/HammadCodez/GearRig, branch `main`
 
-</div>
+The API runs on a free plan that sleeps when nobody uses it. The first request after a quiet period can take about a minute.
 
-A modular, responsive web prototype designed for university event equipment depots. Eliminates stale inventory data, gives item accountability tracking and enforces institutional identification.
+![Staff dashboard](docs/img/project/dashboard.png)
 
-## Setup & Running Instructions
+## Contents
 
-### Quick Start (Local Execution)
-1. Clone or Download this repository to your local machine.
-2. In case of custom assets, ensure folder structure matches the project layout (`./assets/img/`) and relevant naming scheme.
+- [Features](#features)
+- [Technology](#technology)
+- [Demo accounts](#demo-accounts)
+- [Run it locally](#run-it-locally)
+- [Run the tests](#run-the-tests)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Team](#team)
+- [Project history](#project-history)
+- [Known limits](#known-limits)
+- [AI assistance and sources](#ai-assistance-and-sources)
 
-3. Setup backend 
+## Features
+
+### Students
+
+- Register with a university email address, log in and log out
+- Search the catalogue and filter it by category and colour
+- Create events and request equipment for them
+- Follow every request: status, next step, condition record and history
+
+### Depot staff
+
+- Approve a request, or reject it with a reason
+- Pack with a checklist that records the condition of each item. Handover is blocked until everything is packed.
+- Record partial or full returns, including damaged and missing units
+- Compare the units owned with where they are, and correct the counts with a written note
+- Add, edit and retire equipment
+- See overdue orders and approved orders that nobody collected
+
+### Added by the group project
+
+Assignment 3 ended when staff confirmed or cancelled an order. The group project added all five extensions named in idea #30: event-linked requests, approval, a packing checklist, return condition and inventory reconciliation. It also added registration, order tracking, equipment management and stronger security.
+
+## Technology
+
+- **Frontend:** React 19, React Router 7, Vite 8
+- **Backend:** Node.js, Express 5, Mongoose 9
+- **Database:** MongoDB
+- **Login:** server-side sessions stored in MongoDB, passwords hashed with bcrypt
+- **Tests:** the built-in Node.js test runner
+- **Hosting:** Vercel, Render and MongoDB Atlas
+
+## Demo accounts
+
+These accounts are fictional and exist only in the demo data.
+
+- **Student:** `aa.bese24seecs@nust.edu.pk`, password `Student1`, at `/login`
+- **Staff:** `tariq.depot@nust.edu.pk`, password `Staff1`, at `/staff/login`
+
+You can also register a new student with any `@nust.edu.pk` address. The [demo guide](docs/demo-guide.md) walks through the complete workflow.
+
+## Run it locally
+
+You need Node.js 22 or newer and MongoDB running on your computer.
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/HammadCodez/GearRig.git
+   cd GearRig
+   ```
+
+2. Install the packages:
+
+   ```bash
+   cd backend
+   npm install
+   cd ../react-frontend
+   npm install
+   ```
+
+3. Copy `backend/.env.example` to `backend/.env` and edit it:
+   - `MONGODB_URI`: for a MongoDB without a password, use `mongodb://127.0.0.1:27017/gearrig_db`
+   - `SESSION_SECRET`: any long random text
+
+4. Add the demo data, in `backend/`:
+
+   ```bash
+   node models/seed/seed.js
+   ```
+
+5. Start the backend, in `backend/`:
+
+   ```bash
+   npm run dev
+   ```
+
+6. Start the website in a second terminal, in `react-frontend/`:
+
+   ```bash
+   npm run dev
+   ```
+
+7. Open http://localhost:5173. Use `localhost`, not `127.0.0.1`, or the login cookie is not sent.
+
+To run everything from one address, run `npm run build` in `react-frontend/`, restart the backend and open http://localhost:5000.
+
+## Run the tests
+
+MongoDB must be running. The backend does not need to be running, and no demo data is needed.
 
 ```bash
 cd backend
-npm install
+npm test
 ```
 
-4. Sign in to MongoDB Shell, configure user credentials:
-```bash
-mongosh
-use gearrig_db;
-db.createUser(
-    { 
-        user: "gearrig_a3", 
-        pwd: "********", 
-        roles: [{ 
-            role: "readWrite", 
-            db: "gearrig_db"
-        }]
-    }
-)
-```
+The suite has 84 API tests. Each file starts the app on a free port with its own temporary database, and removes that database afterwards. If MongoDB is not on port 27017, set `TEST_MONGODB_SERVER`, for example `mongodb://127.0.0.1:27117`.
 
-5. Create the database with the given seed in MongoDB:
+- `login.test.js`, `checkout.test.js`: the Assignment 3 suites
+- `account.test.js`: registration, sessions, rate limiting, headers
+- `events.test.js`: events, ownership, event-linked checkout, student orders
+- `fulfilment.test.js`: approval, rejection, cancellation, packing, handover, returns
+- `inventory.test.js`: reconciliation and stock corrections
+- `products.test.js`: equipment management
 
-```bash
-cd backend
-node models/seed/seed.js
-```
+## Deployment
 
-6. Start express server:
+The website runs on Vercel, the API on Render and the data on MongoDB Atlas.
 
-```bash
-cd backend
-npm run dev
-```
+1. **Atlas:** create a cluster, a database user and a network access rule. Copy the connection string and add a database name to it.
+2. **Demo data:** put that string in `backend/.env` as `MONGODB_URI` and run the seed script once from your own computer.
+3. **Render:** create a Web Service with root directory `backend`, build command `npm ci` and start command `npm start`. Set `NODE_ENV=production`, `MONGODB_URI` and `SESSION_SECRET` (at least 32 random characters).
+4. **Vercel:** import the repository with root directory `react-frontend` and set `VITE_API_URL=/api`.
 
-7. Start react frontend, view it on [`http://127.0.0.1:5173/`](http://127.0.0.1:5173/)
+`react-frontend/vercel.json` forwards `/api` to Render. The browser then sees one website, so the login cookie works. If the Render address changes, change it there too.
 
-```bash
-cd react-frontend
-npm run dev
-```
+`render.yaml` is an alternative that runs the API and the website together as one Render service. It has not been tried on Render.
 
-7. Run test suites
-```bash
-node --test tests/login.test.js 
-```
+## Project structure
 
+- `backend/app.js`: the Express app. `backend/server.js` connects to the database and starts it.
+- `backend/routes/`: HTTP only. It reads the request and sends the response.
+- `backend/services/`: business rules
+- `backend/models/`: Mongoose schemas and the seed script
+- `backend/middleware/`: login and role checks, rate limits, error handler
+- `react-frontend/src/pages/`: one component per page
+- `react-frontend/src/components/`: shared parts of pages
+- `react-frontend/src/services/`: all API calls
+- `test/`: API tests
+- `docs/`: report and design documents
 
-## Project Directory Overview
+## Documentation
 
-```
-.
-├── backend
-|   ....
-├── docs
-│   ├── design-note.md
-│   ├── img
-│   ├── responsive-design.md
-│   ├── wdlc.md
-│   └── wireframe.md
-├── react-frontend
-│   ├── index.html
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── public
-│   ├── src
-│   │   ├── App.jsx
-│   │   ├── assets
-│   │   │   ├── fonts
-│   │   │   └── img
-│   │   ├── components
-│   │   ├── main.jsx
-│   │   ├── pages
-│   │   │   ├── Cart.jsx
-│   │   │   ├── Catalogue.jsx
-│   │   │   ├── Home.jsx
-│   │   │   └── Login.jsx
-│   │   └── style.css
-│   └── vite.config.js
-├── README.md
-└── test
-    ├── checkout.test.js
-    └── login.test.js
-```
+### Group project
 
-#### Documentation:
-- All md files serve as documentation, present in the `/docs` folder. 
+- [Project report](docs/report.md), also as [PDF](docs/GearRig-Project-Report.pdf) and [Word](docs/GearRig-Project-Report.docx)
+- [Team roles and contributions](docs/contributions.md)
+- [Demo guide](docs/demo-guide.md)
+- [Design note and business rules](docs/design-note.md)
 
-#### Backend `/backend`:
+### Individual assignments
 
+These describe earlier versions of the application.
 
-#### Frontend `/react-frontend`:
-- `/assets` contains project images and fonts.
-- Shared css and js files are used among all three html pages.  
+- [WDLC stages](docs/wdlc.md)
+- [Wireframes](docs/wireframe.md)
+- [Responsive design](docs/responsive-design.md)
+- [User flow of Assignment 3](docs/userflow.md)
 
-#### Test:
-- `/test` contians test suited for backend endpoints with partition strategy mentioned
+## Team
 
+- **Zainab Mobin:** events, requests and approval. Author of the original GearRig application.
+- **Muhammad Hammad Butt:** packing, returns and inventory reconciliation
+- **Haroon Abid:** accounts, security, equipment management and deployment
 
-## Documentation & Links
+These are areas of responsibility. [Team roles and contributions](docs/contributions.md) explains them and shows who committed what.
 
-### Assigned Idea & Core Rules
+## Project history
 
-* **Assigned Idea:** University Equipment Checkout & Depot Logistics (`GearRig`).
-* **Enforced Business Rules:** See **[System Design Note & Business Rules](./docs/design-note.md)**.
+- **Assignment 1:** static prototype with data in `localStorage` ([branch `assignment1`](https://github.com/ZainabMobin/WE_Assign1/tree/assignment1) of the original repository)
+- **Assignment 2:** PHP and MySQL ([branch `assignment2`](https://github.com/ZainabMobin/WE_Assign1/tree/assignment2))
+- **Assignment 3:** React, Express and MongoDB, with login, checkout and a staff dashboard ([branch `assignment3`](https://github.com/ZainabMobin/WE_Assign1/tree/assignment3)). Its commits are also in this repository.
+- **Group project:** the complete lending cycle (branch `main` of this repository)
 
-### Development of solution
+## Known limits
 
-* **[ERD](./docs/img/erd.png)**: Database schema and ERD
-* **[Order State](./docs/img/order-state.png)**: FSM for order state changes
+- Email addresses are not verified by a message.
+- Availability is counted for today, not per date.
+- New equipment uses a standard picture, because there is no image upload.
 
-* **[Design Notes & Problem Analysis](./docs/design-note.md)**: Scenario description, pain points and subsequent requirement ellicitation.
-* **[Wireframe Blueprint](./docs/wireframe.md)**: Layout architecture and UI wireframe flows for landing catalogue and cart pages.
-* **[WDLC Documentation Stages](./docs/wdlc.md)**:  Complete lifecycle documentation from Information Gathering to System Design.
-* **[User Flow](./docs/userflow.md)**: documented steps for application usage for the role 'borrower' and 'staff'.
+The [report](docs/report.md#13-limits-and-future-work) discusses these and other limits.
 
-## Assignment 3 deliverables:
-### Requirements
+## AI assistance and sources
 
-1.	Responsive App & Clear States: adapts to desktop, tablet and phone screens using shared layout pieces. It shows loading indicators, empty messages, confirmations, and error notices without refreshing the page.
-2. Added Role/User based operations: The role of `staff` was already included in the problem solution devised during requirements analysis phase of WDLC (introduced in assignment1). Now Staff based operations are included such as separate login, dahsboard with actions etc.  
-3.	REST API & Database: Backend exposes structured data routes backed by a database with sample/seed records, validation, and status responses for valid/failed requests.
-4.	Logins, Permissions & Secrets: Accounts use encrypted passwords, server-side checks, separate borrower and staff sign-in paths, role-based access to management views, and environment variables via .env so credentials stay out of GitHub.
-5.	Filtering, Staff Queue & Tests: Users can search and filter equipment with live badges, while staff get a new dashboard to review due dates and confirm or cancel orders, backed by tests for both allowed and blocked actions.
-6.	Setup & Project History: Local run steps and the progression across Assignments 1, 2 and 3 are already recorded in the README.
-
-
-### Technical Implementation 
-
-
-## AI Assistance, Assets and help citation
-
-- [Thaura.ai](https://thaura.ai/), [Gemini](https://gemini.google.com/) used for debugging and evaluating tradeoffs in modelling the schema.
-- [StackOverflow](https://stackoverflow.com/questions/74913209/how-to-bring-circles-to-a-vertical-line-in-css-for-vertical-timeline) referred to occasionally for specific issues
-- [GoogleFonts](https://fonts.google.com/) for custom typefaces
-- [Pinterest](https://www.pinterest.com/) for product images
+- [Claude Code](https://claude.com/claude-code) was used in the group project to plan, write and test code, and to draft the documentation.
+- [Thaura.ai](https://thaura.ai/) and [Gemini](https://gemini.google.com/) were used in the assignments for debugging and for comparing schema designs.
+- [Stack Overflow](https://stackoverflow.com/questions/74913209/how-to-bring-circles-to-a-vertical-line-in-css-for-vertical-timeline) was used for specific issues.
+- [Google Fonts](https://fonts.google.com/) provides the typefaces.
+- [Pinterest](https://www.pinterest.com/) is the source of the product images.
