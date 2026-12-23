@@ -1,39 +1,49 @@
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const STAFF_BASE = `${API_BASE}/staff`;
+import { apiRequest } from "./apiClient.js";
 
-export async function loginStaff(email, password) {
-  const res = await fetch(`${STAFF_BASE}/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ email, password }),
-  });
-  const data = await res.json();
-  return { ok: res.ok, status: res.status, data };
+export function loginStaff(email, password) {
+  return apiRequest("/staff/login", { method: "POST", body: { email, password } });
 }
 
-export async function fetchStaffOrders() {
-  const res = await fetch(`${STAFF_BASE}/orders`, {
-    credentials: "include",
-  });
-  const data = await res.json();
-  return { ok: res.ok, status: res.status, data };
+export function fetchStaffOrders() {
+  return apiRequest("/staff/orders");
 }
 
-export async function confirmBorrowOrder(orderId) {
-  const res = await fetch(`${STAFF_BASE}/orders/${orderId}/confirm`, {
-    method: "PATCH",
-    credentials: "include",
-  });
-  const data = await res.json();
-  return { ok: res.ok, status: res.status, data };
+export function fetchStaffOrder(orderId) {
+  return apiRequest(`/staff/orders/${orderId}`);
 }
 
-export async function cancelBorrowOrder(orderId) {
-  const res = await fetch(`${STAFF_BASE}/orders/${orderId}/cancel`, {
-    method: "PATCH",
-    credentials: "include",
+export function approveOrder(orderId) {
+  return apiRequest(`/staff/orders/${orderId}/approve`, { method: "PATCH" });
+}
+
+export function cancelOrder(orderId, reason) {
+  return apiRequest(`/staff/orders/${orderId}/cancel`, { method: "PATCH", body: { reason } });
+}
+
+export function packItem(orderId, itemId, { packed, condition, notes }) {
+  return apiRequest(`/staff/orders/${orderId}/items/${itemId}/pack`, {
+    method: "PATCH", body: { packed, condition, notes },
   });
-  const data = await res.json();
-  return { ok: res.ok, status: res.status, data };
+}
+
+export function handOverOrder(orderId) {
+  return apiRequest(`/staff/orders/${orderId}/handover`, { method: "PATCH" });
+}
+
+export function recordReturn(orderId, version, lines) {
+  return apiRequest(`/staff/orders/${orderId}/returns`, { method: "POST", body: { version, lines } });
+}
+
+export function fetchInventory() {
+  return apiRequest("/staff/inventory");
+}
+
+export function fetchAdjustments() {
+  return apiRequest("/staff/inventory/adjustments");
+}
+
+export function adjustStock(prodId, { action, quantity, note }) {
+  return apiRequest(`/staff/inventory/${prodId}/adjustments`, {
+    method: "POST", body: { action, quantity, note },
+  });
 }

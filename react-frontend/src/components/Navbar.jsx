@@ -18,6 +18,7 @@ export default function Navbar({isStaff}){
                         ) : (
                         <Link to="/cart" className="nav-link">CART</Link>
                     )}</li>
+                    {isStaff && <li><Link to="/staff/stock" className="nav-link">STOCK</Link></li>}
                     <li><Link to="/login">LOGIN</Link></li>
                 </ul>
             </div>

@@ -9,6 +9,8 @@ import Login from './pages/Login.jsx';
 import Catalogue from './pages/Catalogue.jsx';
 import Cart from './pages/Cart.jsx';
 import StaffDashboard from './pages/StaffDashboard.jsx';
+import StaffOrder from './pages/StaffOrder.jsx';
+import StaffStock from './pages/StaffStock.jsx';
 
 export default function App() {
   const [products, setProducts] = useState([]);
@@ -200,6 +202,26 @@ export default function App() {
               <StaffDashboard isStaff={isStaff} authUser={authUser} />
             ) : (
               <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/staff/order/:orderId"
+          element={
+            isStaff ? (
+              <StaffOrder isStaff={isStaff} authUser={authUser} />
+            ) : (
+              <Navigate to="/staff/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/staff/stock"
+          element={
+            isStaff ? (
+              <StaffStock isStaff={isStaff} authUser={authUser} />
+            ) : (
+              <Navigate to="/staff/login" replace />
             )
           }
         />
