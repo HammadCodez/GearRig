@@ -363,7 +363,7 @@ The group project is divided into three areas. The responsible member explains t
 - **Muhammad Hammad Butt:** packing checklist, handover, returns, cancellation and inventory reconciliation
 - **Haroon Abid:** accounts, sessions and security, equipment management, deployment
 
-The code of the group phase was prepared with Claude Code in a session shared by the team, run by Muhammad Hammad Butt. Each member then committed their own area from their own account. The file `docs/contributions.md` lists the files, tests and report sections of each area, and the commits.
+
 
 ## 15. AI assistance and sources
 
